@@ -139,6 +139,24 @@ button.ci{background:transparent}.ci.sel{outline:4px solid var(--ink);border-rad
 .rgoal{display:flex;align-items:center;justify-content:center;gap:12px;background:#fff;border-radius:20px;padding:6px 16px;margin:6px auto 10px;width:max-content;border:2px solid #eee}
 .rgoal svg{display:block}.rgoal span svg{display:inline-block}.rgoal .bd{position:static;width:30px;height:30px}.rgoal .bd svg{width:18px;height:18px}
 @media (prefers-reduced-motion:reduce){.fi,.rslot.miss::after,#mouthRing{animation:none}}
+
+#parOv{z-index:45}
+.pz{font-weight:500;background:#fffdf8;border-radius:24px;padding:14px;width:100%;max-width:440px;max-height:94vh;overflow:auto;text-align:left;color:#2b2a4c;font-size:15px;line-height:1.55}
+.pz h2{margin:0;font-size:20px;display:flex;align-items:center;gap:8px}
+.pz .bar{display:flex;gap:6px;align-items:center;margin:10px 0}
+.pz .lg{padding:6px 12px;border-radius:12px;background:#eee8d8;font-size:15px}.pz .lg.on{background:#ffd36e;font-weight:700}
+.pz .snd{margin-left:auto;width:44px;height:36px;border-radius:12px;background:#eee8d8;display:flex;align-items:center;justify-content:center}
+.pz .snd.off{background:#ffd6d6}
+.pz .sec{display:flex;gap:10px;padding:10px 0;border-top:1px solid #eee8d8}.pz .sec svg{flex:0 0 26px}
+.pz .sec b{display:block;margin-bottom:2px;font-weight:800}
+.pz .dots{display:inline-flex;gap:5px;vertical-align:-2px;margin:0 3px}.pz .dots i{width:14px;height:14px;border-radius:50%;display:inline-block;border:1px solid #0003}
+.pz .rst{width:100%;margin-top:8px;padding:10px;border-radius:14px;background:#fff;border:2px solid #d9483b;color:#b3261e;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px}
+.gate{background:#fffdf8;border-radius:24px;padding:16px;width:100%;max-width:300px;text-align:center;color:#2b2a4c}
+.gate .q{font-size:30px;font-weight:700;margin:8px 0}.gate .a{height:44px;font-size:28px;font-weight:700;letter-spacing:4px;background:#f1ecdc;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.gate .ks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.gate .ks button{height:46px;border-radius:12px;background:#eee8d8;font-size:22px;font-weight:700}
+.gate.bad{animation:shake .25s 2}
+.cf{background:#fffdf8;border-radius:22px;padding:18px;max-width:300px;width:100%;text-align:center;color:#2b2a4c;font-size:16px;line-height:1.5}
+.cf .bt{display:flex;gap:10px;margin-top:14px}.cf .bt button{flex:1;height:50px;border-radius:14px;display:flex;align-items:center;justify-content:center}
 #mealBtn{position:absolute;left:calc(50% - 40px);bottom:6px;z-index:6;width:80px;height:80px;font-size:46px;padding:0;background:#ffd36e}
 #mealBtn.mb{animation:mbp .5s infinite alternate}@keyframes mbp{to{transform:scale(1.14)}}
 #wcBtn{display:none;position:absolute;left:calc(50% - 50px);top:76px;z-index:7;width:100px;height:100px;font-size:62px;padding:0;background:#8fd9ff;animation:mbp .3s infinite alternate}
@@ -693,8 +711,9 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
 
 /* ---- sound ---- */
 let ctx;function ac(){try{if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume()}catch(e){}return ctx}
-function tone(t,f1,f2,d,v,dl){const c=ac();if(!c)return;const s=c.currentTime+(dl||0),o=c.createOscillator(),g=c.createGain();o.type=t;o.frequency.setValueAtTime(f1,s);o.frequency.exponentialRampToValueAtTime(f2,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(c.destination);o.start(s);o.stop(s+d)}
-function noise(fr,q,d,v,ty,dl){const c=ac();if(!c)return;const s=c.currentTime+(dl||0),n=Math.floor(c.sampleRate*d),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;const r=c.createBufferSource();r.buffer=b;const f=c.createBiquadFilter();f.type=ty||'bandpass';f.frequency.value=fr;f.Q.value=q;const g=c.createGain();g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);r.connect(f);f.connect(g);g.connect(c.destination);r.start(s)}
+let MUTE=0;try{MUTE=+localStorage.getItem('dudu25m')||0}catch(e){}
+function tone(t,f1,f2,d,v,dl){if(MUTE)return;const c=ac();if(!c)return;const s=c.currentTime+(dl||0),o=c.createOscillator(),g=c.createGain();o.type=t;o.frequency.setValueAtTime(f1,s);o.frequency.exponentialRampToValueAtTime(f2,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(c.destination);o.start(s);o.stop(s+d)}
+function noise(fr,q,d,v,ty,dl){if(MUTE)return;const c=ac();if(!c)return;const s=c.currentTime+(dl||0),n=Math.floor(c.sampleRate*d),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;const r=c.createBufferSource();r.buffer=b;const f=c.createBiquadFilter();f.type=ty||'bandpass';f.frequency.value=fr;f.Q.value=q;const g=c.createGain();g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);r.connect(f);f.connect(g);g.connect(c.destination);r.start(s)}
 const snd={
  chomp(){tone('square',300,160,.07,.1)},
  note(i){const r=Math.floor(i/6),c=i%6,fr=262*Math.pow(2,[0,2,4,7,9,12][c]/12);tone(['triangle','sine','square'][r%3],fr,fr*1.01,.22,r%3===2?.08:.22)},
@@ -1224,6 +1243,68 @@ $('#menuOv').addEventListener('click',e=>{if(e.target.closest('button'))$('#menu
 $('#playBtn').onclick=()=>{ac();document.body.classList.toggle('pg')};
 renderStars();renderColl();$('#coll').addEventListener('click',()=>{updBook();$('#bookOv').classList.add('on')});
 
+</script>
+
+<script>
+(function(){
+const IC={
+lock:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#5a3a22" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5" fill="#ffd36e"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>',
+warn:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#b3261e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z" fill="#ffe3e0"/><path d="M12 10v4"/><circle cx="12" cy="17.3" r=".6" fill="#b3261e"/></svg>',
+info:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2f6fb0" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9" fill="#dcefff"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r=".6" fill="#2f6fb0"/></svg>',
+drop:'<svg width="26" height="26" viewBox="0 0 24 24" fill="#8fd0ff" stroke="#2f6fb0" stroke-width="2" stroke-linejoin="round"><path d="M12 3c3.5 4.5 6 7.5 6 11a6 6 0 01-12 0c0-3.5 2.5-6.5 6-11z"/></svg>',
+trash:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b3261e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+on:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#5a3a22" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#ffd36e"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>',
+off:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#b3261e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#ffd6d6"/><path d="M17 9l5 6M22 9l-5 6"/></svg>',
+ok:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2b7a1f" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
+back:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#5a3a22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7L4 12l5 5M4 12h11a5 5 0 010 8"/></svg>',
+del:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5a3a22" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11v12H9l-6-6z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg>'};
+const T={
+t:{t:'家長專區',c:'便便顏色提醒',cd:'遊戲裡的便便顏色刻意避開紅、黑、白、灰。現實中，如果孩子的便便出現紅色、黑色、白色或灰白色，或持續拉肚子、便祕、肚子痛，請諮詢醫生。',
+ d:'這是遊戲',dd:'這是一款遊戲，不是醫療或營養建議。食物資料來自公開的健康機構資料，大方向已查，尚待營養師確認。',
+ w:'喝水量參考',wd:'參考中國學齡兒童膳食指南（2022）：6 歲每天飲水約 800 毫升，7–10 歲約 1000 毫升。遊戲裡的 4 杯只是簡化，僅供參考。',
+ r:'重設存檔',rd:'清空星星、衣服、圖鑑與設定，回到第一次開啟。',c1:'確定要重設嗎？',c2:'星星、衣服、圖鑑都會消失，無法復原。真的要清空嗎？'},
+s:{t:'家长专区',c:'便便颜色提醒',cd:'游戏里的便便颜色刻意避开红、黑、白、灰。现实中，如果孩子的便便出现红色、黑色、白色或灰白色，或持续拉肚子、便秘、肚子痛，请咨询医生。',
+ d:'这是游戏',dd:'这是一款游戏，不是医疗或营养建议。食物资料来自公开的健康机构资料，大方向已查，尚待营养师确认。',
+ w:'喝水量参考',wd:'参考中国学龄儿童膳食指南（2022）：6 岁每天饮水约 800 毫升，7–10 岁约 1000 毫升。游戏里的 4 杯只是简化，仅供参考。',
+ r:'重置存档',rd:'清空星星、衣服、图鉴与设置，回到第一次打开。',c1:'确定要重置吗？',c2:'星星、衣服、图鉴都会消失，无法恢复。真的要清空吗？'},
+e:{t:'Parent zone',c:'Poop colour reminder',cd:'The game deliberately avoids red, black, white and grey poop. In real life, if a child\'s stool is red, black, or white/pale grey, or diarrhoea, constipation or tummy pain keeps going, please see a doctor.',
+ d:'This is a game',dd:'This is a game, not medical or nutrition advice. Food facts come from public health sources; the big picture has been checked, and a dietitian review is still pending.',
+ w:'Water guide',wd:'Based on China\'s school-age children dietary guide (2022): about 800 ml of drinks a day at age 6, about 1000 ml at ages 7–10. The 4 cups in the game is a simplification; for reference only.',
+ r:'Reset save',rd:'Clears stars, outfits, the book and settings, as if opened for the first time.',c1:'Reset everything?',c2:'Stars, outfits and the book will be gone and cannot be restored. Really erase?'}};
+let LG='t';try{LG=localStorage.getItem('dudu25l')||'t'}catch(e){}
+const $$=q=>document.querySelector(q);
+function ov(id,html,cls){let o=document.getElementById(id);if(o)o.remove();o=document.createElement('div');o.className='ov on';o.id=id;o.innerHTML=html;document.body.appendChild(o);return o}
+/* gate */
+let lp=null,lpFired=false;
+const mb=$$('#menuBtn');
+mb.addEventListener('pointerdown',()=>{lpFired=false;clearTimeout(lp);lp=setTimeout(()=>{lpFired=true;gate()},3000)});
+['pointerup','pointerleave','pointercancel'].forEach(e=>mb.addEventListener(e,()=>clearTimeout(lp)));
+document.addEventListener('click',e=>{if(lpFired&&e.target.closest('#menuBtn')){e.stopImmediatePropagation();e.preventDefault();lpFired=false}},true);
+function gate(){
+ let a=20+Math.floor(Math.random()*30),b=20+Math.floor(Math.random()*30);while((a%10)+(b%10)<10){b=20+Math.floor(Math.random()*30)}
+ const ans=String(a+b);let inp='',bad=0;
+ const o=ov('parOv','<div class="gate" id="gt"><div style="display:flex;justify-content:center">'+IC.lock+'</div><div class="q">'+a+' + '+b+' = ?</div><div class="a" id="ga"></div><div class="ks">'+[1,2,3,4,5,6,7,8,9].map(n=>'<button data-n="'+n+'">'+n+'</button>').join('')+'<button data-d="1" aria-label="delete">'+IC.del+'</button><button data-n="0">0</button><span></span></div></div>');
+ const show=()=>{$$('#ga').textContent=inp||'\u00a0'};
+ o.onclick=e=>{if(e.target===o){o.remove();return}const k=e.target.closest('button');if(!k)return;
+  if(k.dataset.d)inp=inp.slice(0,-1);else if(inp.length<3)inp+=k.dataset.n;show();
+  if(inp.length===ans.length){if(inp===ans){o.remove();zone()}else{bad++;inp='';show();const g=$$('#gt');g.classList.remove('bad');void g.offsetWidth;g.classList.add('bad');if(bad>=3)setTimeout(()=>o.remove(),500)}}}}
+/* zone */
+function zone(){
+ const L=T[LG];
+ const sec=(ic,h,p)=>'<div class="sec">'+ic+'<div><b>'+h+'</b>'+p+'</div></div>';
+ const dots='<span class="dots"><i style="background:#c0392b"></i><i style="background:#222"></i><i style="background:#f2f2f2"></i><i style="background:#bdbdbd"></i></span>';
+ const o=ov('parOv','<div class="pz"><h2>'+IC.lock+L.t+'</h2><div class="bar">'+[['t','繁'],['s','简'],['e','EN']].map(x=>'<button class="lg'+(LG===x[0]?' on':'')+'" data-l="'+x[0]+'">'+x[1]+'</button>').join('')+'<button class="snd'+(MUTE?' off':'')+'" data-snd="1" aria-label="sound">'+(MUTE?IC.off:IC.on)+'</button></div>'
+  +sec(IC.warn,L.c,dots+L.cd)+sec(IC.info,L.d,L.dd)+sec(IC.drop,L.w,L.wd)
+  +'<button class="rst" data-rst="1">'+IC.trash+L.r+'</button><div style="font-size:13px;color:#777;margin-top:4px">'+L.rd+'</div></div>');
+ o.onclick=e=>{if(e.target===o){o.remove();return}
+  const l=e.target.closest('[data-l]');if(l){LG=l.dataset.l;try{localStorage.setItem('dudu25l',LG)}catch(_){}zone();return}
+  if(e.target.closest('[data-snd]')){MUTE=MUTE?0:1;try{localStorage.setItem('dudu25m',MUTE)}catch(_){}if(!MUTE)tone('sine',660,880,.15,.1);zone();return}
+  if(e.target.closest('[data-rst]'))confirm2(L.c1,()=>confirm2(L.c2,wipe))}}
+function confirm2(msg,yes){
+ const o=ov('cfOv','<div class="cf"><div>'+msg+'</div><div class="bt"><button data-y="1" style="background:#cfeec4" aria-label="yes">'+IC.ok+'</button><button data-n="1" style="background:#eee8d8" aria-label="no">'+IC.back+'</button></div></div>');
+ o.style.zIndex=60;o.onclick=e=>{if(e.target.closest('[data-y]')){o.remove();yes()}else if(e.target.closest('[data-n]')||e.target===o)o.remove()}}
+function wipe(){try{Object.keys(localStorage).filter(k=>k.indexOf('dudu')===0).forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()}
+})();
 </script>
 </body>
 </html>
