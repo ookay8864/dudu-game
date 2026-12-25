@@ -255,6 +255,7 @@ I['🍒']=G('<path d="M28 54Q36 22 54 12M70 58Q64 26 54 12" fill="none" stroke="
 I['🍓']=G('<path d="M50 92C20 78 8 54 12 36c4-14 22-16 38-8 16-8 34-6 38 8 4 18-8 42-38 56z" fill="#F0445B"/>')+'<g fill="#FFE066"><ellipse cx="30" cy="46" rx="2" ry="3.2"/><ellipse cx="70" cy="46" rx="2" ry="3.2"/><ellipse cx="38" cy="76" rx="2" ry="3.2"/><ellipse cx="62" cy="76" rx="2" ry="3.2"/><ellipse cx="50" cy="84" rx="2" ry="3.2"/></g>'+G('<path d="'+star(50,26,24,10,6)+'" fill="#5BB549"/>')+fc(50,58,9);
 I['🎩']=G2('<rect x="28" y="16" width="44" height="52" rx="8"/><ellipse cx="50" cy="70" rx="44" ry="12"/>','#3d3d52')+'<rect x="28" y="52" width="44" height="12" fill="#E8483F"/>'+hl('M36 26v18');
 I['🧅']=G('<path d="M50 20C72 34 88 52 80 72C72 92 28 92 20 72C12 52 28 34 50 20z" fill="#E7A6DD"/>')+'<path d="M50 24C42 44 40 66 50 88M50 24C62 44 62 66 50 88" stroke="#fff" stroke-opacity=".45" stroke-width="3" fill="none"/>'+G('<path d="M50 22Q44 10 52 4" fill="none" stroke="#5BB549" stroke-width="6"/>')+fc(50,64,9);
+I['🧈']=G('<path d="M16 40L34 22H88L70 40z" fill="#FFFBEF"/><path d="M70 40L88 22V62L70 80z" fill="#EBD9AC"/><rect x="16" y="40" width="54" height="40" rx="3" fill="#F8EBC8"/>')+fc(43,60,9);
 // ---- wardrobe: clothes
 const TEE=(f)=>G('<path d="M28 14L6 30 18 50 30 44V88H70V44L82 50 94 30 72 14Q50 30 28 14z" fill="'+f+'"/>');
 I['👕']=TEE('#4D96FF')+'<path d="M32 16Q50 32 68 16" fill="none" stroke="#2f6fe0" stroke-width="3.5"/>'+hl('M14 32l-4 4');
@@ -659,9 +660,9 @@ const ICON=(()=>{
 const $=s=>document.querySelector(s),S=$('#stage'),PET=$('#pet'),SQ=$('#sq'),BODY=$('#body'),FACE=$('#face');
 /* g gas, w water, f fiber, o oil; c = poop colour contribution; gt = fart type */
 const F=[
- {e:'🍚',cat:'grain',c:'#CDB98A',w:8,f:0,g:0,o:0},{e:'🍠',cat:'grain',c:'#C9772A',w:8,f:28,g:15,o:0,gt:'bubble'},{e:'🥣',cat:'grain',c:'#C4A77A',w:8,f:40,g:15,o:0,gt:'bubble'},
+ {e:'🍚',cat:'grain',c:'#CDB98A',w:8,f:0,g:0,o:0},{e:'🍠',cat:'grain',c:'#C9772A',w:18,f:28,g:15,o:0,gt:'bubble'},{e:'🥣',cat:'grain',c:'#C4A77A',w:8,f:40,g:15,o:0,gt:'bubble'},
  {e:'🥬',cat:'veg',c:'#6FA83A',w:28,f:28,g:15,o:0,gt:'bubble',pw:1},{e:'🥦',cat:'veg',c:'#7AA02E',w:28,f:28,g:35,o:0,gt:'silent'},{e:'🥕',cat:'veg',c:'#D98A2B',w:28,f:28,g:15,o:0,gt:'bubble'},
- {e:'🍌',cat:'fruit',c:'#C9A24A',w:18,f:28,g:0,o:0},{e:'🍎',cat:'fruit',c:'#B98A55',w:28,f:28,g:15,o:0,gt:'bubble'},{e:'🍉',cat:'fruit',c:'#B59A7A',w:40,f:0,g:0,o:0},
+ {e:'🍌',cat:'fruit',c:'#C9A24A',w:18,f:28,g:0,o:0},{e:'🍎',cat:'fruit',c:'#B98A55',w:28,f:28,g:15,o:0,gt:'bubble'},{e:'🍉',cat:'fruit',c:'#B59A7A',w:40,f:0,g:15,o:0,gt:'bubble'},
  {e:'🥚',cat:'prot',c:'#C9A860',w:8,f:0,g:15,o:10,gt:'silent'},{e:'🫘',cat:'prot',c:'#8A5A3A',w:8,f:40,g:55,o:0,gt:'cannon'},{e:'🍖',cat:'prot',c:'#5A3A26',w:8,f:0,g:15,o:30,gt:'silent'},
  {e:'🥛',cat:'dairy',c:'#D8C597',w:28,f:0,g:15,o:10,gt:'bubble',lac:1},{e:'🍨',cat:'dairy',c:'#E0D3A8',w:28,f:0,g:0,o:10},{e:'🧃',cat:'dairy',c:'#D9C28A',w:28,f:0,g:15,o:10,gt:'bubble'},
  {e:'🍟',cat:'junk',c:'#DCBC5C',w:0,f:12,g:15,o:60,gt:'water'},{e:'🍬',cat:'junk',c:'#7D6BD9',w:0,f:0,g:15,o:10,gt:'bubble'},{e:'🥤',cat:'junk',c:'#4FB3A9',w:18,f:0,g:15,o:0,gt:'bubble',burp:1}
@@ -772,7 +773,7 @@ PET.addEventListener('pointerdown',()=>poke());
 setInterval(()=>{for(const k of['g','w','f','o'])P[k]=Math.max(0,P[k]-6);hyd=Math.max(0,hyd-1.5);if(!P.g)GB={cannon:0,silent:0,bubble:0,water:0};belly();if(performance.now()-lastT>2500&&combo){combo=0;$('#fire').textContent=''}},1000);
 addEventListener('resize',()=>{if(!flying)goHome()});
 /* ---- farm: poop is fertilizer ---- */
-const EXTRA={'🧅':{cat:'veg',c:'#C2B070',w:20,f:12,g:35,o:0,gt:'silent'},'🥒':{cat:'veg',c:'#9BB03C',w:28,f:12,g:0,o:0},'🫐':{cat:'fruit',c:'#6A5ACD',w:18,f:28,g:0,o:0},'🧀':{cat:'dairy',c:'#D8C080',w:8,f:0,g:15,o:30,gt:'silent'},'🍞':{cat:'grain',c:'#CFAE75',w:0,f:0,g:0,o:0}};
+const EXTRA={'🧅':{cat:'veg',c:'#C2B070',w:28,f:12,g:35,o:0,gt:'silent'},'🥒':{cat:'veg',c:'#9BB03C',w:28,f:12,g:0,o:0},'🫐':{cat:'fruit',c:'#6A5ACD',w:28,f:28,g:0,o:0},'🧀':{cat:'dairy',c:'#D8C080',w:8,f:0,g:15,o:30,gt:'silent'},'🍞':{cat:'grain',c:'#CFAE75',w:0,f:0,g:0,o:0},'🧈':{cat:'prot',c:'#D9C28A',w:18,f:8,g:0,o:10}};
 const GROW=20000;let farm=[null,null,null],ul=[],selK=null;
 try{farm=JSON.parse(localStorage.getItem('dudu7f')||'[null,null,null]');ul=JSON.parse(localStorage.getItem('dudu7u')||'[]')}catch(e){}
 const saveF=()=>{try{localStorage.setItem('dudu7f',JSON.stringify(farm));localStorage.setItem('dudu7u',JSON.stringify(ul))}catch(e){}};
@@ -782,7 +783,7 @@ ul=ul.filter(e=>EXTRA[e]);ul.forEach(e=>addFood(e));
 function plantFor(col){const L=Object.keys(EXTRA).filter(e=>!ul.includes(e));if(!L.length)return'🌟';
  if(col==='rb')return L[Math.floor(Math.random()*L.length)];
  const[r,g,b]=col.match(/\d+/g).map(Number),mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/510;let h=0;if(mx!==mn){const d=mx-mn;h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}
- const pref=l<.33?['🧅']:h>=70&&h<170?['🥒']:h>=220&&h<300?['🫐']:h>=20&&h<70?['🧀','🍞']:['🍞','🧀'];
+ const pref=l<.33?['🧅']:h>=70&&h<170?['🥒']:h>=220&&h<300?['🫐']:h>=20&&h<70?['🧀','🍞','🧈']:['🍞','🧈','🧀'];
  return pref.find(e=>L.includes(e))||L[Math.floor(Math.random()*L.length)]}
 function plotTxt(b,p){b.classList.remove('rdy');if(!p){b.textContent='➕';return}const k=(Date.now()-p.t)/GROW;if(k>=1){b.textContent=p.p;b.classList.add('rdy')}else b.textContent=k<.5?'🌱':'🪴'}
 function updPlots(){document.querySelectorAll('.plot').forEach((b,i)=>plotTxt(b,farm[i]))}
@@ -991,7 +992,7 @@ function simDay(menu){
   p.w=Math.max(0,p.w-15);p.f=Math.max(0,p.f-10);p.g=Math.max(0,p.g-15);p.o=Math.max(0,p.o-15);hy=Math.max(0,hy-20);fire()});
  const constip=fib<70&&cups<2&&!ev.some(e=>e.sh==='soft');if(constip)ev.push({k:'poop',c:mixc(cb.length?cb:['#CDB98A']),sh:'balls'});
  const full=['grain','veg','fruit','prot','dairy'].every(c=>cats.has(c));if(full)ev.push({k:'poop',c:'rb',sh:'swirl'});
- const smooth=ev.some(e=>e.k==='poop'&&e.smooth);let stars=0;if(cats.size>=4)stars++;if(full)stars++;if(cups>=3)stars++;if(junk<=2)stars++;if(!constip&&smooth)stars++;
+ const smooth=ev.some(e=>e.k==='poop'&&e.smooth);let stars=0;if(cats.size>=4)stars++;if(full)stars++;if(cups>=4)stars++;if(junk<=2)stars++;if(!constip&&smooth)stars++;
  return{ev,cats,junk,cups,constip,full,smooth,stars}}
 function planOpen(){PL={shuffle:true,timer:true,set:true,pool:[],meals:MEALS.map(m=>({slots:Array(m[1]).fill(null),water:0})),cur:0,tleft:120};$('#planOv').classList.add('on');planRender()}
 function planClose(){clearInterval(pT);PL=null;$('#planOv').classList.remove('on')}
