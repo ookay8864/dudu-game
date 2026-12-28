@@ -1161,7 +1161,7 @@ const hasF=(R,t)=>R.ev.some(e=>e.k==='fart'&&e.t===t);
 const STG=[
  {id:'e1',lv:'easy',ic:'\uE001',t:R=>R.tier==='perfect'},{id:'e2',lv:'easy',ic:'💥',t:R=>hasF(R,'cannon')},{id:'e3',lv:'easy',ic:'🟢',t:R=>hasF(R,'silent')},{id:'e4',lv:'easy',ic:'🫗',t:R=>hasF(R,'water')},
  {id:'n1',lv:'norm',ic:'\uE001',t:R=>R.tier==='perfect'},{id:'n2',lv:'norm',ic:'\uE005',t:R=>R.ev.some(e=>e.k==='burp')},{id:'n3',lv:'norm',ic:'\uE006',t:R=>R.ev.some(e=>e.k==='pee'&&e.hy>=70&&e.hy<110)&&R.tier!=='meh'},{id:'n4',lv:'norm',ic:'\uE007',t:R=>hasF(R,'cannon')&&R.tier==='perfect'}];
-const MHINT={e2:['🫘'],e3:['🥚','🍖'],e4:['🍟'],n2:['🥤'],n3:['💧'],n4:['🫘']};
+const MHINT={e2:['🫘'],e3:['🥦','🥚','🍖'],e4:['🍟'],n2:['🥤'],n3:['💧'],n4:['🫘']};
 let ML=null;
 const LIQ=['🥛','🧃'];
 function mealEval(foods,water,lv){
@@ -1246,7 +1246,7 @@ function askClose(){const o=document.createElement('div');o.className='ov on';o.
 $('#mealOv').addEventListener('click',e=>{if(e.target!==e.currentTarget||!ML||ML.busy)return;if(ML.scr==='plate'&&(ML.sl.length||ML.water||ML.milk.length)){askClose();return}mealClose()});
 function mealResult(){if(!ML)return;const R=ML.R;ML.busy=false;if(R.tier!=='meh'){SB.gm=(SB.gm||0)+1;sbSave();setPM('good')}else setPM('bad');
  if(R.tier==='perfect'){disc('rainbow_day');power(0)}if(R.constip)disc('constip');
- let gain=0,pass=null,daily=0;const HINT=ML.st?(MHINT[ML.st.id]||[]):[],BAL=!ML.st||!HINT.length||ML.st.id==='n4';
+ let gain=0,pass=null,daily=0;const HINT=ML.st?(MHINT[ML.st.id]||[]):[],BAL=!ML.st||!HINT.length||ML.st.id==='n4'||ML.st.id==='n3';
  if(ML.st){pass=!!ML.st.t(R);if(!BAL&&pass)R.stars=3;if(pass)gain=awardStage(ML.st.id,Math.max(1,R.stars))}
  if(R.tier!=='meh'&&SB.dd!==today()){SB.dd=today();SB.dtot=(SB.dtot||0)+1;daily=1;sbSave();renderStars(true)}
 const BD={ok:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',no:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg>',treat:'<svg viewBox="0 0 24 24"><circle cx="8.6" cy="9.5" r="1.9" fill="#fff"/><circle cx="15.4" cy="9.5" r="1.9" fill="#fff"/><path d="M6.5 14.2Q12 20 17.5 14.2" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></svg>',more:'<svg viewBox="0 0 24 24"><path d="M12 4v15M7 19h10M4 8h16" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M4 8l-2.2 6a3 3 0 0 0 4.4 0zM20 8l-2.2 6a3 3 0 0 0 4.4 0z" fill="#fff"/></svg>'};
@@ -1254,7 +1254,7 @@ const BD={ok:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" fill="none
  const star=(on,z)=>'<svg width="'+z+'" height="'+z+'" viewBox="0 0 24 24" style="margin:0 2px"><polygon points="12,2 15,9 22,9.5 16.5,14 18.5,21 12,17 5.5,21 7.5,14 2,9.5 9,9" '+(on?'fill="#FFC83D" stroke="#9a6a10" stroke-width="1.2"':'fill="#f1eee3" stroke="#a9a38f" stroke-width="1.4" stroke-dasharray="2.5 2.5"')+' stroke-linejoin="round"/></svg>';
  const slot=(ico,st,c)=>st==='ok'||st==='treat'?'<span class="rslot'+(st==='treat'?' treat':'')+'">'+ico+bd(st==='ok'?'ok':'treat')+'</span>':'<button class="rslot '+st+'" data-a="fix" data-c="'+c+'" aria-label="fix">'+ico+bd(st==='more'?'more':'no')+'</button>';
  const eaten=new Set(R.foods.map(f=>f.e));const hrow=HINT.map(e=>slot(ic(e,40),(e==='💧'?(R.water>0||R.drink):eaten.has(e))?'ok':'miss','hint')).join('');
- const row=(BAL?R.tg.map(c=>slot(ic(CE[c],40),R.cats.has(c)?'ok':'miss',c)).join('')+slot(ic(R.dico,40),R.drink?'ok':'miss','water'):'')+(HINT.length?(BAL?'':'')+hrow:'');
+ const row=(BAL?R.tg.map(c=>slot(ic(CE[c],40),R.cats.has(c)?'ok':'miss',c)).join('')+slot(ic(R.dico,40),R.drink?'ok':'miss','water'):'')+(HINT.length&&(!BAL||ML.st.id==='n4')?hrow:'');
  const junkRow=R.junk&&BAL?'<div class="rsep"></div><div class="rrow" style="margin-top:0">'+slot(ic(CE.junk,34).repeat(Math.min(R.junk,2)),R.junk>=2?'more':'treat','junk')+'</div>':'';
  const ms=Math.max(1,R.stars);
  const okT=BAL?R.tier:(pass?'perfect':'meh');$('#mealBody').style.background=okT==='perfect'?'#e9f7dc':okT==='good'?'#fbf6d6':'#fff0da';
