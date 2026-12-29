@@ -1090,20 +1090,21 @@ function simDay(menu){
  const full=['grain','veg','fruit','prot','dairy'].every(c=>cats.has(c));if(full)ev.push({k:'poop',c:'rb',sh:'swirl'});
  const smooth=ev.some(e=>e.k==='poop'&&e.smooth);let stars=0;if(cats.size>=4)stars++;if(full)stars++;if(cups>=4)stars++;if(junk<=2)stars++;if(!constip&&smooth)stars++;
  return{ev,cats,junk,cups,constip,full,smooth,stars}}
-function planOpen(){PL={shuffle:true,timer:true,set:true,pool:[],meals:MEALS.map(m=>({slots:Array(m[1]).fill(null),water:0})),cur:0,tleft:120};$('#planOv').classList.add('on');planRender()}
+function planOpen(){PL={shuffle:true,timer:true,set:true,pool:[],meals:MEALS.map(m=>({slots:Array(m[1]).fill(null),water:0,milk:[]})),cur:0,tleft:120};$('#planOv').classList.add('on');planRender()}
 function planClose(){clearInterval(pT);PL=null;$('#planOv').classList.remove('on')}
 function planRender(){const b=$('#planBody');if(!PL)return;
  if(PL.set){b.innerHTML='<div style="font-size:60px;text-align:center">📅🍽️</div><div class="wt" style="margin:10px 0"><button class="wtab'+(PL.timer?' sel':'')+'" data-a="tm" aria-label="timer">⏱️</button><button class="wtab'+(PL.shuffle?' sel':'')+'" data-a="sh" aria-label="shuffle">🎲</button></div><button class="big" data-a="go">▶️</button><button class="big alt" data-a="x" aria-label="close">✖</button>';return}
  let h='<div id="ptb" style="'+(PL.timer?'':'display:none')+'"><i style="width:'+(PL.tleft/120*100)+'%"></i></div>';
  PL.meals.forEach((m,i)=>{h+='<div class="pm'+(i===PL.cur?' cur':'')+'" data-a="m" data-i="'+i+'"><span class="pe">'+MEALS[i][0]+'</span>';
   m.slots.forEach((n,j)=>{h+='<button class="ps'+(n!==null?' f':'')+'" data-a="s" data-i="'+i+'" data-j="'+j+'" aria-label="slot">'+(n!==null?ic(F[n].e,34):'')+'</button>'});
-  h+='<span class="pw">'+ic('💧',26).repeat(m.water)+'</span></div>'});
+  h+='<span class="pw" data-a="pwx" data-i="'+i+'">'+m.milk.map(n=>ic(F[n].e,26)).join('')+ic('💧',26).repeat(m.water)+'</span></div>'});
  h+='<div class="pp">'+PL.pool.map(n=>'<button data-a="f" data-n="'+n+'" aria-label="food">'+ic(F[n].e,32)+'</button>').join('')+'<button data-a="w" aria-label="water">'+ic('💧',32)+'</button></div><button class="big" data-a="run">▶️</button><button class="big alt" data-a="x" aria-label="close">✖</button>';
  b.innerHTML=h}
 function planTick(){if(!PL||PL.set)return;PL.tleft--;const i=document.querySelector('#ptb i');if(i)i.style.width=(PL.tleft/120*100)+'%';if(PL.tleft<=0)runDay()}
 function addFoodPlan(n){let i=PL.cur,t=0;while(t<MEALS.length&&PL.meals[i].slots.every(x=>x!==null)){i=(i+1)%MEALS.length;t++}
  const m=PL.meals[i],j=m.slots.indexOf(null);if(j<0){snd.oops?snd.oops():0;return}m.slots[j]=n;PL.cur=i;snd.chomp();if(m.slots.every(x=>x!==null)){const nx=PL.meals.findIndex(q=>q.slots.some(x=>x===null));if(nx>=0)PL.cur=nx}planRender()}
-function runDay(){clearInterval(pT);const menu=PL.meals.map(m=>m.slots.filter(n=>n!==null).map(n=>F[n]).concat(Array(m.water).fill('💧')));const R=simDay(menu);PL.res=R;
+function runDay(){clearInterval(pT);const menu=PL.meals.map(m=>m.slots.filter(n=>n!==null).map(n=>F[n]).concat(m.milk.map(n=>F[n])).concat(Array(m.water).fill('💧')));const R=simDay(menu);PL.res=R;
+ {const ev=R.ev,pp=ev.filter(e=>e.k==='poop').sort((a,b)=>(b.smooth?1:0)-(a.smooth?1:0)).slice(0,3),seen={};let bu=0;const gg=ev.filter(e=>e.k==='fart'||e.k==='burp').filter(e=>e.k==='burp'?!bu++:(seen[e.t]?0:(seen[e.t]=1))).slice(0,3);R.ev=ev.filter(e=>e.k!=='poop'&&e.k!=='fart'&&e.k!=='burp').concat(pp,gg)}
  const face2=R.constip?'😖':R.stars>=4?'🥰':R.stars>=3?'😊':'😅';
  const OKB='<svg class="cb" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#43a843"/><path d="M5 10.5l3.2 3.2L15 6.8" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',NOB='<svg class="cb" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#d9473a"/><path d="M6.5 6.5l7 7M13.5 6.5l-7 7" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>';
  const tile=(ok,inner)=>'<div class="cr '+(ok?'ok':'no')+'">'+inner+(ok?OKB:NOB)+'</div>';
@@ -1126,8 +1127,9 @@ $('#planBody').addEventListener('click',e=>{const t=e.target.closest('[data-a]')
  else if(a==='again'){const sh=PL.shuffle,tm=PL.timer;planOpen();PL.shuffle=sh;PL.timer=tm;PL.set=true;planRender()}
  else if(a==='m'){PL.cur=i;planRender()}
  else if(a==='s'){PL.meals[i].slots[j]=null;PL.cur=i;planRender()}
- else if(a==='w'){const m=PL.meals[PL.cur];if(m.water<2){m.water++;snd.sip()}planRender()}
- else if(a==='f')addFoodPlan(+t.dataset.n);
+ else if(a==='w'){const m=PL.meals[PL.cur];if(m.water+m.milk.length<2){m.water++;snd.sip()}planRender()}
+ else if(a==='pwx'){const m=PL.meals[i];m.water=0;m.milk=[];PL.cur=i;planRender()}
+ else if(a==='f'){const n=+t.dataset.n;if(LIQ.includes(F[n].e)){const m=PL.meals[PL.cur];if(m.water+m.milk.length<2){m.milk.push(n);snd.sip();planRender()}else snd.oops&&snd.oops()}else addFoodPlan(n)}
  else if(a==='run')runDay()});
 $('#dayBtn').onclick=()=>{ac();planOpen()};
 DS.push(['constip','🍚🥩',poop('#CDB98A','balls',30)],['rainbow_day','🍽️🌈','🌈']);
